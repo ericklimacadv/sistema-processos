@@ -20,7 +20,7 @@ export function syntheticDiagnosticsEnabled(env:Pick<Env,'APP_ORIGIN'|'PILOT_SCA
   (env.PILOT_SCANNER_DIAGNOSTICS==='1'&&/^sistema-processos-homologacao\.[a-z0-9-]+\.workers\.dev$/.test(url.hostname))||
   (env.PRODUCTION_SCANNER_DIAGNOSTICS==='1'&&url.origin==='https://sistema.ericklima.adv.br'));
 }
-type User={id:string;name:string;email:string;office_id:string;office_name:string;role:string;global_admin:number;financial_access:number;mfa_enabled:number;must_change_password:number};
+type User={id:string;name:string;email:string;office_id:string;office_name:string;role:string;global_admin:number;financial_access:number;mfa_enabled:number;must_change_password:number;full_view:number};
 const response=(data:unknown,status=200,headers:Record<string,string>={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",...headers}});
 const fail=(message:string,status=400)=>response({error:message},status);
 const TRUST_SECONDS=30*24*60*60;
@@ -29,7 +29,7 @@ const trustToken=(req:Request)=>req.headers.get('Cookie')?.match(/(?:^|;\s*)__Ho
 const sessionCookie=(token:string,secure:boolean,max=86400)=>`sp_session=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${max}${secure?'; Secure':''}`;
 async function identity(req:Request,env:Env):Promise<User|null>{
  const token=cookie(req);if(!token)return null;
- return env.DB.prepare('SELECT u.id,u.name,u.email,m.office_id,o.name office_name,m.role,u.global_admin,u.financial_access,u.must_change_password,(u.totp_secret IS NOT NULL) mfa_enabled FROM sessions s JOIN users u ON u.id=s.user_id JOIN memberships m ON m.user_id=s.user_id AND m.office_id=s.office_id JOIN offices o ON o.id=m.office_id WHERE s.token_hash=? AND s.expires_at>? AND u.active=1').bind(await digest(token),Date.now()).first<User>();
+ return env.DB.prepare('SELECT u.id,u.name,u.email,m.office_id,o.name office_name,m.role,u.global_admin,u.financial_access,u.must_change_password,(u.totp_secret IS NOT NULL) mfa_enabled,EXISTS(SELECT 1 FROM office_full_view f WHERE f.office_id=s.office_id AND f.user_id=s.user_id) full_view FROM sessions s JOIN users u ON u.id=s.user_id JOIN memberships m ON m.user_id=s.user_id AND m.office_id=s.office_id JOIN offices o ON o.id=m.office_id WHERE s.token_hash=? AND s.expires_at>? AND u.active=1').bind(await digest(token),Date.now()).first<User>();
 }
 class RequestError extends Error{status:number;constructor(message:string,status=400){super(message);this.status=status}}
 async function body(req:Request,max=16000){
@@ -208,7 +208,7 @@ export default {async fetch(req:Request,env:Env):Promise<Response>{
  const acl="EXISTS(SELECT 1 FROM legal_cases c WHERE c.office_id=d.office_id AND c.id=d.case_id "+(env.PILOT_FIXED_DOCUMENTS?"AND c.title='"+PILOT_CASE_TITLE+"' ":"")+"AND (?=1 OR c.access='Público' OR (c.access='Envolvidos' AND EXISTS(SELECT 1 FROM legal_case_members a WHERE a.office_id=c.office_id AND a.case_id=c.id AND a.user_id=?))))";
  const documentAcl=acl+(env.PILOT_FIXED_DOCUMENTS?" AND d.name='"+PILOT_DOC_NAME+"' AND d.sha256='"+PILOT_DOC_HASH+"' AND d.size="+PILOT_DOC_SIZE:'');
  const session="EXISTS(SELECT 1 FROM sessions s JOIN users u ON u.id=s.user_id JOIN memberships m ON m.user_id=s.user_id AND m.office_id=s.office_id WHERE s.token_hash=? AND s.office_id=d.office_id AND u.active=1 AND s.expires_at>?)";
- const auth=[user.global_admin,user.id,await digest(cookie(req)!),Date.now()];
+ const auth=[+(!!user.global_admin||!!user.full_view),user.id,await digest(cookie(req)!),Date.now()];
  if(path==='/api/documents/trash'&&method==='GET'){
  if(!user.global_admin)return fail('Acesso reservado ao administrador geral.',403);
  const rows=await env.DB.prepare('SELECT d.id,d.case_id,d.name,d.size,d.created_at,d.deleted_at FROM private_documents d WHERE d.office_id=? AND d.deleted_at IS NOT NULL AND '+documentAcl+' AND '+session+' ORDER BY d.deleted_at DESC LIMIT 200').bind(user.office_id,...auth).all();
@@ -340,8 +340,8 @@ export default {async fetch(req:Request,env:Env):Promise<Response>{
  return response(rows.results);
  }
  if(path==='/api/admin/state'&&method==='GET'){
- const [users,offices,memberships]=await env.DB.batch([env.DB.prepare('SELECT id,name,email,active,global_admin,financial_access FROM users ORDER BY name'),env.DB.prepare('SELECT id,name FROM offices ORDER BY name'),env.DB.prepare('SELECT office_id,user_id,role FROM memberships')]);
- return response({users:users.results,offices:offices.results,memberships:memberships.results});
+ const [users,offices,memberships,fullView]=await env.DB.batch([env.DB.prepare('SELECT id,name,email,active,global_admin,financial_access FROM users ORDER BY name'),env.DB.prepare('SELECT id,name FROM offices ORDER BY name'),env.DB.prepare('SELECT office_id,user_id,role FROM memberships'),env.DB.prepare('SELECT office_id,user_id FROM office_full_view')]);
+ return response({users:users.results,offices:offices.results,memberships:memberships.results,full_view:fullView.results});
  }
  if(path==='/api/admin/office'&&method==='POST'){
  const b=await body(req),name=val(b.name),id=val(b.id);
@@ -372,6 +372,8 @@ export default {async fetch(req:Request,env:Env):Promise<Response>{
  const b=await body(req),id=val(b.id),name=val(b.name),email=val(b.email).toLowerCase();
  if(!name||!/^\S+@\S+\.\S+$/.test(email)||typeof b.active!=='boolean'||typeof b.financial_access!=='boolean'||!Array.isArray(b.offices)||!b.offices.length||b.offices.some(x=>typeof x!=='string'))return fail('Dados inválidos.');
  const ids=[...new Set(b.offices as string[])];
+ if(b.full_view!==undefined&&(!Array.isArray(b.full_view)||b.full_view.some(x=>typeof x!=='string'||!ids.includes(x))))return fail('Visão integral só pode ser concedida em escritório autorizado.');
+ const fullView=[...new Set((b.full_view??[]) as string[])];
  const target=id?await env.DB.prepare('SELECT global_admin FROM users WHERE id=?').bind(id).first<{global_admin:number}>():null;
  if(id&&!target)return fail('Usuário inexistente.',404);
  if(target?.global_admin)return fail('Administrador geral protegido.',403);
@@ -379,8 +381,9 @@ export default {async fetch(req:Request,env:Env):Promise<Response>{
  if(ids.some(x=>!all.results.some(o=>o.id===x)))return fail('Escritório inválido.');
  const uid=id||random(16),salt=random(16),password=b.password;
  if(!id&&(typeof password!=='string'||password.length<8||password.length>128))return fail('Senha provisória de 8 a 128 caracteres.');
- const statements=id?[env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(uid),env.DB.prepare('DELETE FROM memberships WHERE user_id=?').bind(uid),env.DB.prepare('UPDATE users SET name=?,email=?,active=?,financial_access=? WHERE id=? AND global_admin=0').bind(name,email,+b.active,+b.financial_access,uid)]:[env.DB.prepare('INSERT INTO users(id,name,email,salt,password_hash,active,financial_access) VALUES(?,?,?,?,?,?,?)').bind(uid,name,email,salt,await newPasswordHash(password as string,salt),+b.active,+b.financial_access)];
+ const statements=id?[env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(uid),env.DB.prepare('DELETE FROM office_full_view WHERE user_id=?').bind(uid),env.DB.prepare('DELETE FROM memberships WHERE user_id=?').bind(uid),env.DB.prepare('UPDATE users SET name=?,email=?,active=?,financial_access=? WHERE id=? AND global_admin=0').bind(name,email,+b.active,+b.financial_access,uid)]:[env.DB.prepare('INSERT INTO users(id,name,email,salt,password_hash,active,financial_access) VALUES(?,?,?,?,?,?,?)').bind(uid,name,email,salt,await newPasswordHash(password as string,salt),+b.active,+b.financial_access)];
  for(const oid of ids)statements.push(env.DB.prepare('INSERT INTO memberships VALUES(?,?,?)').bind(oid,uid,'lawyer'));
+ for(const oid of fullView)statements.push(env.DB.prepare('INSERT INTO office_full_view(office_id,user_id,granted_by,granted_at) VALUES(?,?,?,?)').bind(oid,uid,user.id,Date.now()));
  await env.DB.batch(statements);return response({ok:true});
  }
  return fail('Rota não encontrada.',404);
