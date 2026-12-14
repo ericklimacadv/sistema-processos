@@ -26,7 +26,8 @@
   "services": [
     {
       "binding": "SCANNER",
-      "service": "sistema-processos-scanner-container-producao"
+      "service": "sistema-processos-scanner-container-producao",
+      "environment": "production"
     }
   ],
   "vars": {

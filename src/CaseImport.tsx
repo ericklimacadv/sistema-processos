@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {IMPORT_HEADERS,parseCaseImport,type ImportIssue} from './caseImport';
+import {IMPORT_HEADERS,parseCaseImport,type ImportIssue} from './caseImportRules';
 import type {CaseRecord} from './cases';
 export default function CaseImport({existing,responsible,onImport,onClose}:{existing:CaseRecord[];responsible:string;onImport:(cases:CaseRecord[])=>Promise<void>;onClose:()=>void}){
  const [records,setRecords]=useState<CaseRecord[]>([]),[issues,setIssues]=useState<ImportIssue[]>([]),[busy,setBusy]=useState(false),[confirmed,setConfirmed]=useState(false),[error,setError]=useState('');

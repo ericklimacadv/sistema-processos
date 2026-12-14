@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {IMPORT_HEADERS,parseCaseImport} from '../src/caseImport.ts';
+import {IMPORT_HEADERS,parseCaseImport} from '../src/caseImportRules.ts';
 import {blankCase} from '../src/cases.ts';
 const header=IMPORT_HEADERS.join(';');
 const row=(number:string)=>['"Título; fictício"',number,'Cliente fictício','','Autor','Cível','Ativo','1º Grau','','','','"Observação ""teste"""'].join(';');

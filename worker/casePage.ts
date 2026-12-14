@@ -1,7 +1,7 @@
 import {emptyFilters,type CaseRecord,type CaseFilters} from '../src/cases.ts';
 import {restrictedWorkspace} from '../src/permissions.ts';
 import {emptyWorkspace} from '../src/tenants.ts';
-type Actor={id:string;office_id:string;global_admin:number;financial_access:number};
+type Actor={id:string;office_id:string;global_admin:number;financial_access:number;full_view?:number};
 const fold=(sql:string)=>{
  for(const [chars,target] of [['áàâãäÁÀÂÃÄ','a'],['éèêëÉÈÊË','e'],['íìîïÍÌÎÏ','i'],['óòôõöÓÒÔÕÖ','o'],['úùûüÚÙÛÜ','u'],['çÇ','c']])for(const c of chars)sql="replace("+sql+",'"+c+"','"+target+"')";
  return 'lower('+sql+')';
@@ -18,7 +18,7 @@ export function parseCasePage(params:URLSearchParams):{filters:CaseFilters;page:
 }
 export async function queryCasePage(db:D1Database,actor:Actor,f:CaseFilters,page:number,size:number){
  const where=["r.office_id=?","r.collection='cases'","(?=1 OR json_extract(r.payload,'$.access')='Público' OR (json_extract(r.payload,'$.access')='Envolvidos' AND EXISTS(SELECT 1 FROM legal_case_members m WHERE m.office_id=r.office_id AND m.case_id=r.record_id AND m.user_id=?)))"];
- const args:(string|number)[]=[actor.office_id,actor.global_admin,actor.id];
+ const args:(string|number)[]=[actor.office_id,+(!!actor.global_admin||!!actor.full_view),actor.id];
  const field=(key:string)=>"json_extract(r.payload,'$."+key+"')";
  for(const [filter,key] of [['status','status'],['type','type'],['degree','degree'],['connection','connection'],['folder','folderId']] as const){if(f[filter]&&f[filter]!=='Todos'){where.push(field(key)+'=?');args.push(f[filter]);}}
  if(f.tag){where.push('EXISTS(SELECT 1 FROM legal_case_tags t WHERE t.office_id=r.office_id AND t.case_id=r.record_id AND t.tag_id=?)');args.push(f.tag);}

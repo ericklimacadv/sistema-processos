@@ -18,3 +18,5 @@ temporary-password.txt
 recovery.sql
 
 dist-pilot/
+.homologar-temporario.jsonc
+.publicar-producao-temporario.jsonc

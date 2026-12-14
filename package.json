@@ -1,12 +1,12 @@
 {
   "name": "sistema-processos",
-  "version": "1.0.0-rc.17",
+  "version": "1.0.0-rc.18",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test": "node scripts/check-case.mjs && node --experimental-strip-types --test tests/*.test.ts",
     "db:local": "wrangler d1 migrations apply DB --local",
     "preview": "wrangler dev",
     "types": "wrangler types",

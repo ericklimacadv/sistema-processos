@@ -1,7 +1,8 @@
 import type {Workspace} from './tenants.ts';
 import type {CaseRecord} from './cases.ts';
-export type CaseActor={id:string;global_admin:number;financial_access:number};
-export function canSeeCase(c:CaseRecord,actor:CaseActor){return !!actor.global_admin||c.access==='Público'||(c.access==='Envolvidos'&&(c.allowedUsers??[]).includes(actor.id));}
+// full_view: visão integral dos processos do escritório da sessão (sem administrar sigilo).
+export type CaseActor={id:string;global_admin:number;financial_access:number;full_view?:number};
+export function canSeeCase(c:CaseRecord,actor:CaseActor){return !!actor.global_admin||!!actor.full_view||c.access==='Público'||(c.access==='Envolvidos'&&(c.allowedUsers??[]).includes(actor.id));}
 const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const digits=(s:string)=>s.replace(/\D/g,'');
 function scope(w:Workspace,actor:CaseActor){
@@ -21,7 +22,7 @@ function scope(w:Workspace,actor:CaseActor){
  return {hidden,ids,folderIds,folders,activity,row};
 }
 export function visibleWorkspace(w:Workspace,actor:CaseActor):Workspace{
- if(actor.global_admin)return structuredClone(w);
+ if(actor.global_admin||actor.full_view)return structuredClone(w);
  const copy=structuredClone(w),s=scope(copy,actor);
  copy.cases=copy.cases.filter(c=>!s.ids.has(c.id));
  copy.folders=copy.folders.filter(f=>!s.folderIds.has(f.id));

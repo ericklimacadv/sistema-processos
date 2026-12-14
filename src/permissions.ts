@@ -22,3 +22,17 @@ export function mergeRestricted(next:Workspace,old:Workspace):Workspace|null{
  }
  return next;
 }
+// Perfil financeiro: nos processos, só lançamentos financeiros e valores podem mudar.
+const canon=(v:unknown):string=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon((v as Record<string,unknown>)[k])).join(',')+'}':JSON.stringify(v);
+const sameExcept=(a:object,b:object,skip:readonly string[])=>{const strip=(o:object)=>Object.fromEntries(Object.entries(o).filter(([k])=>!skip.includes(k)));return canon(strip(a))===canon(strip(b));};
+export function financeOnlyCases(next:Workspace,old:Workspace):boolean{
+ if(next.cases.length!==old.cases.length)return false;
+ for(const c of next.cases){
+ const p=old.cases.find(x=>x.id===c.id);if(!p)return false;
+ if(!sameExcept(c,p,['claimValue','awardValue','entries']))return false;
+ const legal=c.entries.filter(e=>!financialEntry(e)),before=p.entries.filter(e=>!financialEntry(e));
+ if(legal.length!==before.length)return false;
+ for(const e of legal){const q=before.find(x=>x.id===e.id);if(!q||!sameExcept(e,q,moneyFields))return false;}
+ }
+ return true;
+}

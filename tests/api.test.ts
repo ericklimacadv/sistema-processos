@@ -32,6 +32,8 @@ test('API: autenticação, separação de escritórios, CSRF e logout',async()=>
  sqlite.exec(readFileSync(new URL('../migrations/0021_account_reset.sql',import.meta.url),'utf8'));
  sqlite.exec(readFileSync(new URL("../migrations/0022_admin_contingency.sql",import.meta.url),"utf8"));
  sqlite.exec(readFileSync(new URL('../migrations/0024_trusted_devices.sql',import.meta.url),'utf8'));
+ sqlite.exec(readFileSync(new URL('../migrations/0025_office_full_view.sql',import.meta.url),'utf8'));
+ sqlite.exec(readFileSync(new URL('../migrations/0026_case_finance_only.sql',import.meta.url),'utf8'));
  function prepare(sql:string){let args: any[]=[];const s=sqlite.prepare(sql);return {bind(...params:any[]){args=params;return this},async first(){return s.get(...args)||null},async run(){return s.run(...args)},async all(){return {results:s.all(...args)}},execute(){if(s.columns().length===0){s.run(...args);return {results:[]}}return {results:s.all(...args)}}};}
  const DB={prepare,async batch(stmts:ReturnType<typeof prepare>[]){sqlite.exec('BEGIN');try{const r=stmts.map(s=>s.execute());sqlite.exec('COMMIT');return r}catch(e){sqlite.exec('ROLLBACK');throw e}}};
  const env={DB,APP_ORIGIN:'http://localhost:5173',BOOTSTRAP_SECRET:'local-test',MFA_KEY:'a'.repeat(64)};
