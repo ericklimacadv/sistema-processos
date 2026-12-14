@@ -86,6 +86,9 @@ try{
  console.log('\nPRODUÇÃO ATUALIZADA. Versão nova: '+next+' | versão anterior: '+old);
  console.log('Para voltar à versão anterior: npx wrangler versions deploy '+old+'@100% --name '+app);
 }catch(e){
- console.error('INTERROMPIDO na etapa: '+stage+'. '+(e instanceof Error&&e.message.length<300?e.message:'')+' Envie somente esta mensagem.');
+ const detail=e&&typeof e==='object'?[e.stderr,e.stdout].filter(x=>typeof x==='string'&&x.trim()).join('\n'):'';
+ if(detail)console.error('--- saída do wrangler (sem segredos) ---\n'+detail.split('\n').filter(l=>l.trim()&&!/token|secret|password|authorization/i.test(l)).slice(-25).join('\n')+'\n---');
+ else if(e instanceof Error)console.error(e.message.split('\n').slice(0,6).join('\n'));
+ console.error('INTERROMPIDO na etapa: '+stage+'. Envie um print desta tela.');
  process.exitCode=1;
 }finally{if(created)fs.rmSync(cfg,{force:true});if(tmp)fs.rmSync(tmp,{recursive:true,force:true});}
