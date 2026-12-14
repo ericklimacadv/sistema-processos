@@ -2,7 +2,7 @@ import {PILOT_CASE_TITLE,PILOT_DOC_NAME,PILOT_DOC_HASH,PILOT_DOC_SIZE,PILOT_DOC_
 import {operationalStatus} from './monitor.ts';
 import {syntheticStorageProbe} from './syntheticStorageProbe.ts';
 import {parseCasePage,queryCasePage} from './casePage.ts';
-import {numberKey,IMPORT_LIMIT} from '../src/caseImport.ts';
+import {numberKey,IMPORT_LIMIT} from '../src/caseImportRules.ts';
 import {readRecords,readBackupRecords} from './recordStore.ts';
 import {applyWorkspaceChanges,diffWorkspace} from '../src/workspacePatch.ts';
 import {MAX_FILE,pdfValid,safeFilename,riskyPdf,scanPdf} from './documents.ts';
