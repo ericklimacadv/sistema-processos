@@ -1,0 +1,7 @@
+*
+!service.mjs
+!clamd.mjs
+!clamd.conf.example
+!cloudflare/
+!cloudflare/container-service.mjs
+!cloudflare/Dockerfile

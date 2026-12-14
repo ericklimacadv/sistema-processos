@@ -1,0 +1,13 @@
+// PREPARAÇÃO PRIVADA. Sem rota pública; não publicar este exemplo.
+{
+ "name":"sistema-processos-producao",
+ "main":"worker/production.ts",
+ "workers_dev":false,
+ "preview_urls":false,
+ "compatibility_date":"2026-12-08",
+ "assets":{"directory":"./dist-release/client","binding":"ASSETS","run_worker_first":true,"not_found_handling":"single-page-application"},
+ "d1_databases":[{"binding":"DB","database_name":"sistema-processos-producao","database_id":"SUBSTITUIR","migrations_dir":"migrations"}],
+ "r2_buckets":[{"binding":"DOCUMENTS","bucket_name":"sistema-processos-producao-documentos"}],
+ "services":[{"binding":"SCANNER","service":"sistema-processos-scanner-container-producao"}],
+ "vars":{"APP_ORIGIN":"https://sistema.ericklima.adv.br","REQUIRE_PRIVATE_STORAGE":"1","REQUIRE_DOCUMENT_SCAN":"1","ACCESS_TEAM":"SUBSTITUIR","ACCESS_AUD":"SUBSTITUIR","ACCESS_EMAILS":"SUBSTITUIR","PRODUCTION_READY":"0","ENABLE_REAL_DOCUMENTS":"0"}
+}

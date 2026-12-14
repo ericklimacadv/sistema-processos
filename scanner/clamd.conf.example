@@ -1,0 +1,17 @@
+# Modelo para host dedicado Linux. Ajuste usuário, diretórios e grupos conforme a instalação.
+# NÃO habilitar TCPSocket em produção.
+Foreground yes
+LocalSocket /run/clamav/clamd.ctl
+LocalSocketMode 660
+DatabaseDirectory /var/lib/clamav
+StreamMaxLength 524288
+MaxFileSize 524288
+MaxScanSize 10485760
+MaxRecursion 16
+MaxFiles 1000
+AlertExceedsMax yes
+MaxThreads 4
+ReadTimeout 5
+CommandReadTimeout 5
+SelfCheck 600
+LogTime yes

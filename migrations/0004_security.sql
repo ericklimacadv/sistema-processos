@@ -1,0 +1,2 @@
+CREATE TABLE bootstrap_guard(id INTEGER PRIMARY KEY CHECK(id=1));
+INSERT INTO bootstrap_guard(id) SELECT 1 WHERE EXISTS(SELECT 1 FROM users);

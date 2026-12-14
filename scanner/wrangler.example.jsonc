@@ -1,0 +1,9 @@
+// Modelo não publicado. Configure somente em homologação autorizada.
+{
+ "name":"sistema-processos-scanner",
+ "main":"bridge.ts",
+ "compatibility_date":"2026-12-08",
+ "workers_dev":false,
+ "preview_urls":false,
+ "vars":{"SCANNER_ORIGIN":"https://SUBSTITUIR-POR-GATEWAY-PRIVADO"}
+}

@@ -1,0 +1,13 @@
+// EXEMPLO — não executar deploy sem configuração e autorização.
+{
+ "name": "sistema-processos",
+ "main": "worker/index.ts",
+ "workers_dev":false,
+ "preview_urls":false,
+ "compatibility_date": "2026-12-08",
+ "assets": {"directory":"./dist-release/client","not_found_handling":"single-page-application","run_worker_first":["/api/*"]},
+ "d1_databases": [{"binding":"DB","database_name":"sistema-processos","database_id":"SUBSTITUIR","migrations_dir":"migrations"}],
+ "r2_buckets": [{"binding":"DOCUMENTS","bucket_name":"SUBSTITUIR-POR-BUCKET-PRIVADO"}],
+ "services": [{"binding":"SCANNER","service":"SUBSTITUIR-POR-SERVICO-ANTIMALWARE-PRIVADO"}],
+ "vars": {"APP_ORIGIN":"https://SUBSTITUIR","REQUIRE_PRIVATE_STORAGE":"1","REQUIRE_DOCUMENT_SCAN":"1"}
+}

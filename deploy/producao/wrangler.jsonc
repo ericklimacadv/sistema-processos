@@ -1,0 +1,55 @@
+{
+  "name": "sistema-processos-producao",
+  "main": "worker/production.mjs",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist-release/client",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sistema-processos-producao",
+      "database_id": "b540b41a-f1ed-4d57-a710-5e03b16d5e6e"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "DOCUMENTS",
+      "bucket_name": "sistema-processos-producao-documentos"
+    }
+  ],
+  "services": [
+    {
+      "binding": "SCANNER",
+      "service": "sistema-processos-scanner-container-producao"
+    }
+  ],
+  "vars": {
+    "APP_ORIGIN": "https://sistema.ericklima.adv.br",
+    "REQUIRE_PRIVATE_STORAGE": "1",
+    "REQUIRE_DOCUMENT_SCAN": "1",
+    "ACCESS_TEAM": "https://shy-bonus-5848.cloudflareaccess.com",
+    "ACCESS_AUD": "33fb815c730ba0810ac5479f7c2fa64c7179760524282b3d72dbd0c51eda59fc",
+    "ACCESS_EMAILS": "erick-coutinho@hotmail.com,paulonascimentosilva86@gmail.com,mayaralimac.adv@gmail.com,financeiro.ericklima.adv@gmail.com",
+    "PRODUCTION_READY": "1",
+    "ENABLE_REAL_DOCUMENTS": "1"
+  },
+  "account_id": "a814dc4c350becdb8afc04afaf5cf32a",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "observability": {
+    "enabled": false
+  },
+  "routes": [
+    {
+      "pattern": "sistema.ericklima.adv.br",
+      "custom_domain": true
+    }
+  ]
+}

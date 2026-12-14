@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {blankCase} from '../src/cases.ts';
+import {blankActivity} from '../src/records.ts';
+import {emptyWorkspace} from '../src/tenants.ts';
+import {visibleWorkspace,mergeCaseAccess} from '../src/caseAccess.ts';
+const mayara={id:'mayara',global_admin:0,financial_access:0};
+const paulo={id:'paulo',global_admin:0,financial_access:1};
+const erick={id:'erick',global_admin:1,financial_access:1};
+const fixture=()=>{const w=emptyWorkspace();w.cases=[{...blankCase(),id:'hidden-01',title:'Segredo fictício',access:'Privado'},{...blankCase(),id:'shared-01',title:'Compartilhado',access:'Envolvidos',allowedUsers:['mayara']},{...blankCase(),id:'open-01',title:'Aberto'}];w.activities=[{...blankActivity('Prazo'),id:'hidden-a',related:'hidden-01'}];w.modules.Documentos.rows=[{id:'hidden-doc',values:['Documento','Outro','hidden-01','']}];return w;};
+test('processos privados e compartilhados filtrados por usuário',()=>{const w=fixture();assert.equal(visibleWorkspace(w,erick).cases.length,3);assert.deepEqual(visibleWorkspace(w,mayara).cases.map(c=>c.id),['shared-01','open-01']);assert.deepEqual(visibleWorkspace(w,paulo).cases.map(c=>c.id),['open-01']);assert.equal(visibleWorkspace(w,mayara).activities.length,0);assert.equal(visibleWorkspace(w,mayara).modules.Documentos.rows.length,0)});
+test('salvar edição jurídica preserva processo, prazo e documento ocultos',()=>{const w=fixture(),next=visibleWorkspace(w,mayara);next.cases[0].title='Editado';const merged=mergeCaseAccess(next,w,mayara)!;assert.equal(merged.cases.length,3);assert.equal(merged.activities.length,1);assert.equal(merged.modules.Documentos.rows.length,1)});
+test('tentativas de alterar classificação ou sobrescrever registros ocultos são rejeitadas',()=>{const w=fixture();let next=visibleWorkspace(w,mayara);next.cases[0].access='Público';assert.equal(mergeCaseAccess(next,w,mayara),null);next=visibleWorkspace(w,mayara);next.cases.push(w.cases[0]);assert.equal(mergeCaseAccess(next,w,mayara),null);next=visibleWorkspace(w,mayara);next.activities.push({...blankActivity('Prazo'),id:'x',related:'hidden-01'});assert.equal(mergeCaseAccess(next,w,mayara),null)});
+test('pastas exclusivas, contatos e vínculos legados não vazam; pasta compartilhada permanece',()=>{
+ const w=fixture();
+ w.folders=[{id:'secret-folder',name:'Cliente Reservado',document:'123.456.789-00',number:'PASTA-X',type:'Pessoa física'},{id:'shared-folder',name:'Comum',document:'',number:'PASTA-Y',type:'Pessoa jurídica'}];
+ w.cases[0].folderId='secret-folder';w.cases[0].number='1234567-00';w.cases[0].parties=[{name:'Cliente Reservado',document:'12345678900',qualification:'Autor'}];
+ w.cases[1].folderId='shared-folder';w.cases[2].folderId='shared-folder';
+ w.activities.push({...blankActivity('Tarefa'),id:'legacy',related:'SEGREDO FICTICIO'},{...blankActivity('Prazo'),id:'legacy2',related:'1234567-00'});
+ w.modules.Clientes.rows=[{id:'private-contact',values:['Cliente Reservado','Pessoa física','','Ativo','','','123.456.789-00']},{id:'public-contact',values:['Comum']}];
+ const view=visibleWorkspace(w,mayara);
+ assert.deepEqual(view.folders.map(f=>f.id),['shared-folder']);assert.equal(view.activities.length,0);assert.deepEqual(view.modules.Clientes.rows.map(r=>r.id),['public-contact']);
+ const merged=mergeCaseAccess(view,w,mayara)!;assert.equal(merged.folders.length,2);assert.equal(merged.activities.length,3);assert.equal(merged.modules.Clientes.rows.length,2);
+ const forged=visibleWorkspace(w,mayara);forged.cases[0].folderId='secret-folder';assert.equal(mergeCaseAccess(forged,w,mayara),null);
+ const forged2=visibleWorkspace(w,mayara);forged2.modules.Clientes.rows.push({id:'private-contact',values:['Alterado']});assert.equal(mergeCaseAccess(forged2,w,mayara),null);
+});

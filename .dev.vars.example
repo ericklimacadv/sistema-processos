@@ -1,0 +1,4 @@
+BOOTSTRAP_SECRET=SUBSTITUA_POR_UM_SEGREDO_ALEATORIO
+
+# Chave AES-256 hexadecimal de 64 caracteres, gerada localmente. Não publicar.
+MFA_KEY=

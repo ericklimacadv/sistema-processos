@@ -1,0 +1,20 @@
+SISTEMA DE PROCESSOS — HOMOLOGAÇÃO PRIVADA
+
+1. Extraia o ZIP numa pasta privada do Mac.
+2. Abra a pasta sistema-processos e execute IMPLANTAR-HOMOLOGACAO.command.
+   Se preferir, abra Terminal, digite bash seguido de um espaço, arraste o
+   arquivo .command para o Terminal e pressione Enter.
+   Caso Node.js não exista, instale Node.js LTS 22 ou posterior do site oficial.
+3. O assistente instala dependências, executa testes, compila e simula o deploy.
+4. Faça login Cloudflare na janela aberta pelo Wrangler, com sua conta original.
+5. Quando o assistente pedir o nome do destino, confirme somente:
+   sistema-processos-homologacao
+6. Depois do resultado, informe ao ChatGPT se a implantação foi concluída.
+   Não informe senhas, tokens nem códigos de autenticação.
+
+O deploy fica sem rota pública e sem previews inicialmente. Não habilite a
+rota antes de verificar que Cloudflare Access continua restrito. O ChatGPT
+poderá acompanhar a configuração posterior dos segredos e a homologação,
+sem dados reais. Ver PILOTO-DEPLOY.md.
+
+Não é produção. Não afeta a barbearia Barone.

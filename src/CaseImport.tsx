@@ -1,0 +1,15 @@
+import {useState} from 'react';
+import {IMPORT_HEADERS,parseCaseImport,type ImportIssue} from './caseImport';
+import type {CaseRecord} from './cases';
+export default function CaseImport({existing,responsible,onImport,onClose}:{existing:CaseRecord[];responsible:string;onImport:(cases:CaseRecord[])=>Promise<void>;onClose:()=>void}){
+ const [records,setRecords]=useState<CaseRecord[]>([]),[issues,setIssues]=useState<ImportIssue[]>([]),[busy,setBusy]=useState(false),[confirmed,setConfirmed]=useState(false),[error,setError]=useState('');
+ const template=()=>{const url=URL.createObjectURL(new Blob(['\uFEFF'+IMPORT_HEADERS.join(';')+'\r\n'],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='modelo-processos.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ return <div className="modal-bg"><section className="modal" role="dialog" aria-modal="true" aria-label="Importar processos"><div className="modal-head"><h2>Importar processos em lote</h2><button disabled={busy} onClick={onClose}>Fechar</button></div>
+ <p>Importe até 500 processos por arquivo CSV UTF-8. A importação cria novos registros no escritório atual, com acesso aos membros autorizados do escritório. Não sobrescreve processos existentes.</p>
+ <button className="secondary-btn" onClick={template}>Baixar modelo CSV</button>
+ <label className="full">Arquivo CSV<input type="file" accept=".csv,text/csv" disabled={busy} onChange={async e=>{setRecords([]);setIssues([]);setConfirmed(false);setError('');const f=e.target.files?.[0];if(!f)return;if(f.size>650000){setError('Arquivo excede 650 KB.');return;}try{const result=parseCaseImport(await f.text(),existing,responsible);setRecords(result.cases);setIssues(result.issues);}catch{setError('Não foi possível ler o arquivo.')}}}/></label>
+ {issues.length>0&&<div role="alert" className="error">{issues.length} inconsistência(s). Nenhum registro será importado até corrigir o arquivo.<ul>{issues.slice(0,20).map((x,i)=><li key={i}>Registro {x.line}: {x.message}</li>)}</ul></div>}
+ {records.length>0&&<><p><strong>{records.length} registros válidos</strong> · prévia dos primeiros 10</p><div className="table-wrap"><table><thead><tr><th>Número</th><th>Título</th><th>Cliente</th></tr></thead><tbody>{records.slice(0,10).map(c=><tr key={c.id}><td>{c.number}</td><td>{c.title}</td><td>{c.parties[0].name}</td></tr>)}</tbody></table></div><label className="checkbox-label"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/>Confirmo a importação para este escritório.</label></>}
+ {error&&<p className="error" role="alert">{error}</p>}
+ <div className="modal-actions"><button className="secondary-btn" disabled={busy} onClick={onClose}>Cancelar</button><button className="primary" disabled={busy||!confirmed||!records.length||issues.length>0} onClick={async()=>{setBusy(true);setError('');try{await onImport(records);onClose();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>{busy?'Importando…':'Confirmar importação'}</button></div></section></div>;
+}

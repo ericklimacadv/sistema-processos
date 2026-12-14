@@ -1,0 +1,17 @@
+{
+  "registro_documental_nao_importar": true,
+  "aplicativo": "Sistema de Processos - Producao",
+  "dominio": "sistema.ericklima.adv.br",
+  "acao": "Allow",
+  "emails": [
+    "erick-coutinho@hotmail.com",
+    "paulonascimentosilva86@gmail.com",
+    "mayaralimac.adv@gmail.com",
+    "financeiro.ericklima.adv@gmail.com"
+  ],
+  "metodos_login": [
+    "Cloudflare",
+    "One-time PIN"
+  ],
+  "observacao": "Configuração registrada a partir do painel conferido em 14/12/2026; a política e as contas internas são recursos distintos. Não é um export remoto nem um arquivo para importar."
+}

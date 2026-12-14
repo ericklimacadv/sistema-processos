@@ -1,0 +1,35 @@
+{
+  "name": "sistema-processos",
+  "version": "1.0.0-rc.17",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "preview": "wrangler dev",
+    "types": "wrangler types",
+    "demo": "vite build --mode demo --config vite.demo.config.ts && node scripts/pack-demo.mjs",
+    "seed:local": "node --experimental-strip-types scripts/seed-local.mjs",
+    "build:release": "tsc --noEmit && vite build --config vite.release.config.ts --mode production && esbuild worker/index.ts --bundle --platform=browser --external:node:crypto --format=esm --outfile=dist-release/worker.mjs && node scripts/verify-release.mjs",
+    "build:pilot": "tsc --noEmit && vite build --config vite.release.config.ts --mode pilot && esbuild worker/pilot.ts --bundle --platform=browser --external:node:crypto --format=esm --outfile=dist-pilot/worker.mjs && node scripts/verify-release.mjs pilot"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.0.0",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vite": "^7.0.0",
+    "wrangler": "^4.0.0"
+  }
+}

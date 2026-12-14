@@ -1,0 +1,13 @@
+// Somente homologação com dados fictícios, sem anexos. NÃO é configuração de produção.
+// Não implantar até configurar Access no Worker, confirmar os emails e validar a pré-verificação.
+{
+ "name":"sistema-processos-homologacao",
+ "main":"worker/pilot.ts",
+ "workers_dev":false,
+ "preview_urls":false,
+ "compatibility_date":"2026-12-08",
+ "assets":{"directory":"./dist-pilot/client","binding":"ASSETS","run_worker_first":true,"not_found_handling":"single-page-application"},
+ "d1_databases":[{"binding":"DB","database_name":"sistema-processos-homologacao","database_id":"SUBSTITUIR","migrations_dir":"migrations"}],
+ "r2_buckets":[{"binding":"DOCUMENTS","bucket_name":"sistema-processos-homologacao-documentos"}],
+ "vars":{"APP_ORIGIN":"https://sistema-processos-homologacao.SUBSTITUIR.workers.dev","SYNTHETIC_TEST_ONLY":"1","REQUIRE_PRIVATE_STORAGE":"1","REQUIRE_DOCUMENT_SCAN":"1","ACCESS_TEAM":"SUBSTITUIR","ACCESS_AUD":"SUBSTITUIR","ACCESS_EMAILS":"SUBSTITUIR"}
+}

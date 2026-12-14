@@ -1,0 +1,12 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE offices(id TEXT PRIMARY KEY,name TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE users(id TEXT PRIMARY KEY,email TEXT NOT NULL UNIQUE,name TEXT NOT NULL,password_hash TEXT NOT NULL,salt TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE memberships(office_id TEXT NOT NULL REFERENCES offices(id),user_id TEXT NOT NULL REFERENCES users(id),role TEXT NOT NULL CHECK(role IN ('admin','lawyer','assistant')),PRIMARY KEY(office_id,user_id));
+CREATE TABLE sessions(token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL,office_id TEXT NOT NULL,expires_at INTEGER NOT NULL,FOREIGN KEY(office_id,user_id) REFERENCES memberships(office_id,user_id));
+CREATE TABLE clients(id TEXT NOT NULL,office_id TEXT NOT NULL REFERENCES offices(id),name TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(office_id,id));
+CREATE TABLE cases(id TEXT NOT NULL,office_id TEXT NOT NULL REFERENCES offices(id),client_id TEXT,number TEXT NOT NULL,title TEXT NOT NULL,area TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('active','suspended','closed')),created_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(office_id,id),UNIQUE(office_id,number),FOREIGN KEY(office_id,client_id) REFERENCES clients(office_id,id));
+CREATE TABLE activities(id TEXT NOT NULL,office_id TEXT NOT NULL REFERENCES offices(id),case_id TEXT,title TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('deadline','hearing','task','meeting')),due_at TEXT NOT NULL,done INTEGER NOT NULL DEFAULT 0 CHECK(done IN (0,1)),PRIMARY KEY(office_id,id),FOREIGN KEY(office_id,case_id) REFERENCES cases(office_id,id));
+CREATE INDEX activities_due ON activities(office_id,done,due_at);
+CREATE INDEX cases_status ON cases(office_id,status);
+CREATE INDEX sessions_expiry ON sessions(expires_at);
+CREATE TABLE login_limits(key TEXT PRIMARY KEY,attempts INTEGER NOT NULL,window_start INTEGER NOT NULL);

@@ -1,0 +1,42 @@
+# Install only on a dedicated, authorized Linux host with systemd and Node >= 22.
+[Unit]
+Description=Sistema de Processos - scanner de documentos
+After=network.target clamav-daemon.service
+Requires=clamav-daemon.service
+
+[Service]
+Type=simple
+User=sp-scanner
+Group=sp-scanner
+SupplementaryGroups=clamav
+WorkingDirectory=/opt/sistema-processos
+ExecStart=/usr/bin/node /opt/sistema-processos/scanner/service.mjs
+Environment=CLAMD_SOCKET=/run/clamav/clamd.ctl
+Environment=PORT=8788
+LoadCredential=scanner-token:/etc/sistema-processos/scanner-token
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+LimitNOFILE=256
+TasksMax=64
+MemoryMax=256M
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=multi-user.target
