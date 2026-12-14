@@ -19,7 +19,7 @@ const ask=async q=>{const rl=createInterface({input:process.stdin,output:process
 const isAccessRedirect=(status,location)=>{try{const u=new URL(location);return [301,302,303,307,308].includes(status)&&u.origin===accessTeam&&u.pathname.startsWith('/cdn-cgi/access/login/');}catch{return false;}};
 const normalize=v=>{
  const b=v?.resources?.bindings,rt=v?.resources?.script_runtime;assert.ok(Array.isArray(b)&&rt);
- const out={};for(const x of b){assert.ok(!(x.name in out));out[x.name]={type:x.type,text:x.type==='plain_text'?x.text:undefined,id:x.id,bucket:x.bucket_name,service:x.service};}
+ const out={};for(const x of b){assert.ok(!(x.name in out));out[x.name]={type:x.type,text:x.type==='plain_text'?x.text:undefined,id:x.id,bucket:x.bucket_name,service:x.service,environment:x.environment};}
  return {bindings:out,date:rt.compatibility_date,flags:[...(rt.compatibility_flags??[])].sort()};
 };
 try{
@@ -48,7 +48,7 @@ try{
  stage='leitura da versão ativa de produção';
  const old=active(),before=view(old);
  for(const [k,v] of Object.entries(file.vars))assert.equal(before.bindings[k]?.text,v,'Variável '+k+' da produção difere de deploy/producao/wrangler.jsonc; abortado sem alterações.');
- assert.equal(before.bindings.MFA_KEY?.type,'secret_text');assert.equal(before.bindings.SCANNER?.service,file.services[0].service);
+ assert.equal(before.bindings.MFA_KEY?.type,'secret_text');assert.equal(before.bindings.SCANNER?.service,file.services[0].service);assert.equal(before.bindings.SCANNER?.environment,file.services[0].environment,'Ambiente do binding SCANNER difere de deploy/producao/wrangler.jsonc.');
  assert.equal(before.bindings.DB?.id,file.d1_databases[0].database_id);assert.equal(before.bindings.DOCUMENTS?.bucket,file.r2_buckets[0].bucket_name);
  console.log('Versão ativa: '+old+'. Variáveis (incluindo os 4 e-mails do Access), banco, bucket, scanner e segredos conferidos.');
  const asset=fs.readdirSync(join(root,'dist-release/client/assets')).find(f=>f.endsWith('.js'));
@@ -69,6 +69,9 @@ try{
  if(await ask('Digite PUBLICAR para publicar a nova versão em PRODUÇÃO: ')!=='PUBLICAR'){console.log('Cancelado. Produção continua na versão '+old+'.');throw new Cancelled();}
  stage='upload sem troca de tráfego';
  assert.equal(active(),old);
+ // Para o upload, a configuração local espelha exatamente a remota (o --strict recusa qualquer diferença):
+ // database_name/migrations_dir só servem aos comandos de migração e não existem no Worker publicado.
+ fs.writeFileSync(cfg,JSON.stringify({...config,d1_databases:file.d1_databases.map(d=>({binding:d.binding,database_id:d.database_id}))},null,2),{mode:0o600});
  cli(['versions','upload','--no-bundle','--keep-vars','--strict','--message','RC18 permissoes Paulo/Financeiro']);
  const next=fs.readFileSync(out,'utf8').trim().split('\n').map(l=>JSON.parse(l)).filter(e=>e.type==='version-upload'&&e.worker_name===app).at(-1)?.version_id;
  assert.ok(/^[a-f0-9-]{36}$/i.test(next??'')&&next!==old,'Versão enviada não identificada.');
@@ -91,7 +94,7 @@ try{
 }catch(e){
  if(e instanceof Cancelled){console.log('Nenhuma alteração adicional feita.');}else{
  const detail=e&&typeof e==='object'?[e.stderr,e.stdout].filter(x=>typeof x==='string'&&x.trim()).join('\n'):'';
- if(detail)console.error('--- saída do wrangler (sem segredos) ---\n'+detail.split('\n').filter(l=>l.trim()&&!/token|secret|password|authorization/i.test(l)).slice(-25).join('\n')+'\n---');
+ if(detail)console.error('--- saída do wrangler (sem segredos) ---\n'+detail.split('\n').filter(l=>l.trim()&&!/token|secret|password|authorization/i.test(l)).slice(-70).join('\n')+'\n---');
  else if(e instanceof Error)console.error(e.message.split('\n').slice(0,6).join('\n'));
  console.error('INTERROMPIDO na etapa: '+stage+'. Envie um print desta tela.');
  process.exitCode=1;
