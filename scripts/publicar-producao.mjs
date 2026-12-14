@@ -11,6 +11,9 @@ import {createInterface} from 'node:readline/promises';
 const root=process.cwd(),app='sistema-processos-producao',account='a814dc4c350becdb8afc04afaf5cf32a',origin='https://sistema.ericklima.adv.br';
 const accessTeam='https://shy-bonus-5848.cloudflareaccess.com';
 const wrangler=join(root,'node_modules/.bin/wrangler'),cfg=join(root,'.publicar-producao-temporario.jsonc');
+class Cancelled extends Error{}
+// Remove arquivo temporário gerado por execução anterior interrompida (só se for deste script).
+const stale=f=>{try{if(fs.existsSync(f)&&JSON.parse(fs.readFileSync(f,'utf8')).name==='sistema-processos-producao')fs.rmSync(f,{force:true});}catch{}};
 let stage='pré-verificação',tmp,created=false;
 const ask=async q=>{const rl=createInterface({input:process.stdin,output:process.stdout});const a=await rl.question(q);rl.close();return a.trim();};
 const isAccessRedirect=(status,location)=>{try{const u=new URL(location);return [301,302,303,307,308].includes(status)&&u.origin===accessTeam&&u.pathname.startsWith('/cdn-cgi/access/login/');}catch{return false;}};
@@ -33,7 +36,7 @@ try{
  const file=JSON.parse(fs.readFileSync(join(root,'deploy/producao/wrangler.jsonc'),'utf8'));
  assert.equal(file.name,app);assert.equal(file.account_id,account);
  const config={...file,main:'dist-release/production.mjs',assets:{...file.assets,directory:'./dist-release/client'},d1_databases:file.d1_databases.map(d=>({...d,migrations_dir:'migrations'}))};
- assert.ok(!fs.existsSync(cfg));fs.writeFileSync(cfg,JSON.stringify(config,null,2),{mode:0o600,flag:'wx'});created=true;
+ stale(cfg);assert.ok(!fs.existsSync(cfg),'Remova o arquivo '+cfg+' e tente de novo.');fs.writeFileSync(cfg,JSON.stringify(config,null,2),{mode:0o600,flag:'wx'});created=true;
  tmp=fs.mkdtempSync(join(tmpdir(),'sp-producao-'));
  const out=join(tmp,'output.jsonl'),env={...process.env,CLOUDFLARE_ACCOUNT_ID:account,WRANGLER_SEND_METRICS:'false',WRANGLER_OUTPUT_FILE_PATH:out};
  delete env.WRANGLER_OUTPUT_FILE_DIRECTORY;
@@ -57,13 +60,13 @@ try{
  assert.ok(pending.every(m=>['0025_office_full_view.sql','0026_case_finance_only.sql'].includes(m)),'Migrações pendentes inesperadas: '+pending.join(', '));
  if(pending.length){
   console.log('Migrações pendentes na PRODUÇÃO: '+pending.join(', ')+' (somente acrescentam tabela/coluna; não alteram dados).');
-  if(await ask('Digite MIGRAR para aplicá-las no banco de produção: ')!=='MIGRAR'){console.log('Cancelado sem alterações.');process.exit(0);}
+  if(await ask('Digite MIGRAR para aplicá-las no banco de produção: ')!=='MIGRAR'){console.log('Cancelado sem alterações.');throw new Cancelled();}
   cli(['d1','migrations','apply',file.d1_databases[0].database_name,'--remote'],true);
   const again=cli(['d1','migrations','list',file.d1_databases[0].database_name,'--remote']);
   assert.ok(!/\d{4}_[a-z0-9_]+\.sql/i.test(again),'Migrações não confirmadas.');
   console.log('Migrações aplicadas. A versão atual continua funcionando normalmente com o banco migrado.');
  }else console.log('Nenhuma migração pendente.');
- if(await ask('Digite PUBLICAR para publicar a nova versão em PRODUÇÃO: ')!=='PUBLICAR'){console.log('Cancelado. Produção continua na versão '+old+'.');process.exit(0);}
+ if(await ask('Digite PUBLICAR para publicar a nova versão em PRODUÇÃO: ')!=='PUBLICAR'){console.log('Cancelado. Produção continua na versão '+old+'.');throw new Cancelled();}
  stage='upload sem troca de tráfego';
  assert.equal(active(),old);
  cli(['versions','upload','--no-bundle','--keep-vars','--strict','--message','RC18 permissoes Paulo/Financeiro']);
@@ -86,9 +89,10 @@ try{
  console.log('\nPRODUÇÃO ATUALIZADA. Versão nova: '+next+' | versão anterior: '+old);
  console.log('Para voltar à versão anterior: npx wrangler versions deploy '+old+'@100% --name '+app);
 }catch(e){
+ if(e instanceof Cancelled){console.log('Nenhuma alteração adicional feita.');}else{
  const detail=e&&typeof e==='object'?[e.stderr,e.stdout].filter(x=>typeof x==='string'&&x.trim()).join('\n'):'';
  if(detail)console.error('--- saída do wrangler (sem segredos) ---\n'+detail.split('\n').filter(l=>l.trim()&&!/token|secret|password|authorization/i.test(l)).slice(-25).join('\n')+'\n---');
  else if(e instanceof Error)console.error(e.message.split('\n').slice(0,6).join('\n'));
  console.error('INTERROMPIDO na etapa: '+stage+'. Envie um print desta tela.');
  process.exitCode=1;
-}finally{if(created)fs.rmSync(cfg,{force:true});if(tmp)fs.rmSync(tmp,{recursive:true,force:true});}
+}}finally{if(created)fs.rmSync(cfg,{force:true});if(tmp)fs.rmSync(tmp,{recursive:true,force:true});}
