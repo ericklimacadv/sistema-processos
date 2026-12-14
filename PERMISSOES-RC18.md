@@ -12,6 +12,7 @@ Requisitos definidos por Erick em 14/12/2026:
 | `src/caseAccess.ts` | Quem tem visão integral no escritório da sessão vê todos os processos dele. Continua sem poder alterar sigilo. |
 | `worker/casePage.ts`, `worker/index.ts` | Visão integral aplicada à listagem paginada e aos anexos; perfil financeiro validado no servidor a cada gravação; central administrativa grava os dois novos campos. Exclusão/restauração de anexos e administração continuam exclusivas do administrador geral. |
 | `src/permissions.ts` | `financeOnlyCases`: só permite mudar lançamentos financeiros (Honorários, Despesas, Valores, Timesheet ou status financeiro), valores monetários e valor da causa/condenação. |
+| `src/Processes.tsx`, `src/main.tsx` | Botões de cadastro jurídico desativados para o perfil financeiro. |
 | `src/Admin.tsx` | Novas caixas: "Ver todos os processos deste escritório, inclusive privados" (por escritório) e "Nos processos, apenas lançamentos financeiros". |
 | `tests/officeFullView.test.ts`, `tests/caseFinanceOnly.test.ts` | Testes novos. `tests/api.test.ts` aplica as novas migrações. |
 
@@ -34,5 +35,6 @@ Nenhuma conta muda de comportamento só com a publicação: as permissões são 
 - Não é necessário nem recomendado apagar a tabela/coluna.
 
 ## Limitações conhecidas
-- A tela de Processos ainda mostra os botões de edição para o perfil financeiro; o servidor recusa com mensagem clara. Ajuste visual previsto para a próxima etapa.
+- Tela de Processos para o perfil financeiro: "Novo registro", "Editar cadastro", exclusão, marcação de importante e inclusão/edição/exclusão de registros não financeiros ficam desativados; seções financeiras (Honorários, Despesas, Timesheet, Valores) continuam disponíveis. O servidor continua sendo a barreira efetiva. Não houve teste visual em navegador.
+- Valor da causa/condenação: o servidor aceita alteração pelo perfil financeiro, mas na tela esses campos ficam no formulário de cadastro, que está bloqueado para esse perfil.
 - Pastas, etiquetas, agenda e módulo Financeiro não foram restringidos para o perfil financeiro (o requisito tratou só dos processos).
