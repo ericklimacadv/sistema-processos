@@ -15,7 +15,9 @@ export function validateWorkspace(v:unknown):Workspace|null {
  if(!w.folders.every(x=>shape(x,{id:'',name:'',document:'',number:'',type:''}))||!w.tags.every(x=>shape(x,{id:'',name:'',color:''})&&/^#[0-9a-f]{6}$/i.test(x.color)))return null;
  for(const c of w.cases){if(object(c)&&!Object.hasOwn(c,'allowedUsers'))c.allowedUsers=[];}
  if(!w.cases.every(c=>shape(c,blankCase())&&['Público','Privado','Envolvidos'].includes(c.access)&&Array.isArray(c.allowedUsers)&&c.allowedUsers.every(str)&&new Set(c.allowedUsers).size===c.allowedUsers.length&&c.parties.every(p=>shape(p,{name:'',qualification:'',document:''}))&&c.others.every(p=>shape(p,{name:'',qualification:'',document:''}))&&c.tagIds.every(str)&&unique(c.entries)&&c.entries.every(e=>shape(e,blankEntry('Histórico')))&&!validateCase(c)))return null;
- if(!w.activities.every(a=>shape(a,blankActivity('Tarefa'))&&['Tarefa','Prazo','Evento'].includes(a.kind)&&!validateActivity(a)))return null;
+ // Compromissos gravados antes das etiquetas da agenda não têm tagIds.
+ for(const a of w.activities){if(object(a)&&!Object.hasOwn(a,'tagIds'))(a as {tagIds:string[]}).tagIds=[];}
+ if(!w.activities.every(a=>shape(a,blankActivity('Tarefa'))&&a.tagIds.every(x=>str(x)&&x.length>0)&&new Set(a.tagIds).size===a.tagIds.length&&['Tarefa','Prazo','Evento'].includes(a.kind)&&!validateActivity(a)))return null;
  if(Object.keys(w.modules).length!==Object.keys(base.modules).length)return null;
  for(const [key,m] of Object.entries(base.modules)){
  const candidate=w.modules[key];if(!object(candidate)||!arr(candidate.rows)||!unique(candidate.rows)||!candidate.rows.every(r=>object(r)&&arr(r.values)&&r.values.length===m.fields.length&&r.values.every(str)))return null;

@@ -81,3 +81,15 @@ button.agenda-info:focus-visible{outline:2px solid #c6a269;outline-offset:1px}
 .act-actions>span{flex:1}
 .act-actions .delete-btn,.act-actions .secondary-btn,.act-actions .primary{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:600px){.act-grid{grid-template-columns:1fr}.act-actions{flex-wrap:wrap}.act-actions>span{display:none}.act-actions button{flex:1 1 40%;justify-content:center}}
+/* Etiquetas coloridas da agenda */
+.agenda-tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}
+.agenda-tag{display:inline-flex;align-items:center;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;line-height:1.5;letter-spacing:.01em;border:2px solid transparent;max-width:100%;overflow-wrap:anywhere}
+button.agenda-tag.pick{cursor:pointer;opacity:.45;font:inherit;font-size:12px;font-weight:700}
+button.agenda-tag.pick:hover{opacity:.75}
+button.agenda-tag.pick.picked{opacity:1;border-color:#1f1a14}
+.field-title{display:block;font-size:12px;font-weight:600;margin-bottom:2px}
+.tag-manager{max-width:620px}
+.tag-manager>.muted{font-size:12px;margin:4px 0 12px}
+.tag-form{border:1px solid #ece5da;border-radius:10px;padding:12px;margin:12px 0;background:#fcfaf6}
+.tag-form input[type=color]{height:38px;padding:2px;cursor:pointer}
+.act-pills .agenda-tag{font-size:11px}

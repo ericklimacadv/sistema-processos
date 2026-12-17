@@ -1,12 +1,12 @@
 export type ActivityKind='Tarefa'|'Prazo'|'Evento';
-export type Activity={id:string;kind:ActivityKind;title:string;date:string;endDate:string;startTime:string;endTime:string;allDay:boolean;responsible:string;priority:string;related:string;status:string;list:string;board:string;column:string;tag:string;place:string;modality:string;notes:string;alert:string;participants:string;eventType:string};
+export type Activity={id:string;kind:ActivityKind;title:string;date:string;endDate:string;startTime:string;endTime:string;allDay:boolean;responsible:string;priority:string;related:string;status:string;list:string;board:string;column:string;tag:string;tagIds:string[];place:string;modality:string;notes:string;alert:string;participants:string;eventType:string};
 export type Field={name:string;type?:'date'|'email'|'number'|'textarea'|'select';options?:string[];optional?:boolean};
 export type RecordItem={id:string;values:string[]};
 export type Module={description:string;fields:Field[];rows:RecordItem[]};
 export function localDate(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
 export const today=localDate();
 export function offsetDate(days:number){const d=new Date(today+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
-export function blankActivity(kind:ActivityKind):Activity{return {id:'',kind,title:'',date:today,endDate:today,startTime:'09:00',endTime:'10:00',allDay:false,responsible:'Erick Lima',priority:'Normal',related:'',status:'A fazer',list:'Lista de tarefas',board:'Quadro padrão',column:'A fazer',tag:'',place:'',modality:'Presencial',notes:'',alert:'0',participants:'',eventType:'Outro'}}
+export function blankActivity(kind:ActivityKind):Activity{return {id:'',kind,title:'',date:today,endDate:today,startTime:'09:00',endTime:'10:00',allDay:false,responsible:'Erick Lima',priority:'Normal',related:'',status:'A fazer',list:'Lista de tarefas',board:'Quadro padrão',column:'A fazer',tag:'',tagIds:[],place:'',modality:'Presencial',notes:'',alert:'0',participants:'',eventType:'Outro'}}
 export function activityStatus(a:Activity){return a.status==='Concluída'?'Concluída':a.date&&a.date<today?'Atrasada':a.status}
 export function validateActivity(a:Activity){if(!a.title.trim()||!a.responsible.trim())return 'Informe o título e o responsável.';if(a.kind!=='Tarefa'&&!a.date)return 'Informe a data.';if(a.kind==='Evento'&&(!a.endDate||a.endDate<a.date||(!a.allDay&&(!a.startTime||!a.endTime||a.endDate+'T'+a.endTime<a.date+'T'+a.startTime))))return 'O término deve ser igual ou posterior ao início.';return ''}
 export const initialActivities:Activity[]=[
