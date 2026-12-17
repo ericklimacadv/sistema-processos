@@ -93,3 +93,14 @@ button.agenda-tag.pick.picked{opacity:1;border-color:#1f1a14}
 .tag-form{border:1px solid #ece5da;border-radius:10px;padding:12px;margin:12px 0;background:#fcfaf6}
 .tag-form input[type=color]{height:38px;padding:2px;cursor:pointer}
 .act-pills .agenda-tag{font-size:11px}
+/* Data em destaque à esquerda na lista da agenda */
+button.agenda-date{display:flex;flex-direction:column;justify-content:center;width:118px;flex-shrink:0;background:none;border:0;border-right:1px solid #ece5da;padding:2px 12px 2px 0;text-align:left;font:inherit;color:#2b2a26;cursor:pointer;line-height:1.2}
+.agenda-date .ad-day,.agenda-date .ad-month{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.agenda-date .ad-month{font-weight:600}
+.agenda-date small{font-size:12px;color:#81796d;margin-top:3px}
+.agenda-date .ad-none{font-size:13px;color:#81796d;font-weight:600}
+.agenda-date.late .ad-day,.agenda-date.late .ad-month{color:#c62828}
+.agenda-date.today .ad-day,.agenda-date.today .ad-month{color:#8a5a12}
+.agenda-row.done .agenda-date .ad-day,.agenda-row.done .agenda-date .ad-month{color:#9a9184}
+button.agenda-date:hover .ad-day{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){button.agenda-date{width:96px;padding-right:8px}.agenda-date .ad-day,.agenda-date .ad-month{font-size:15px}}
