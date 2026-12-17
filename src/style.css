@@ -104,3 +104,15 @@ button.agenda-date{display:flex;flex-direction:column;justify-content:center;wid
 .agenda-row.done .agenda-date .ad-day,.agenda-row.done .agenda-date .ad-month{color:#9a9184}
 button.agenda-date:hover .ad-day{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){button.agenda-date{width:96px;padding-right:8px}.agenda-date .ad-day,.agenda-date .ad-month{font-size:15px}}
+/* Botão de etiqueta em cada compromisso */
+.tag-menu-wrap{position:relative;display:inline-flex}
+.actions button.tag-btn{color:#9a9184;padding:6px}
+.actions button.tag-btn.has{color:#755321}
+.actions button.tag-btn:hover{color:#4d3714}
+.tag-menu-bg{position:fixed;inset:0;z-index:30}
+.tag-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:31;background:#fff;border:1px solid #e4dccf;border-radius:10px;box-shadow:0 10px 30px #0000002a;padding:10px;min-width:230px;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.tag-menu>strong{font-size:12px;color:#81796d;text-transform:uppercase;letter-spacing:.06em;margin:0 4px 6px}
+.actions .tag-menu button.tag-menu-item{display:flex;align-items:center;gap:8px;width:100%;padding:5px 6px;border-radius:7px;background:none;border:0;cursor:pointer;text-align:left}
+.actions .tag-menu button.tag-menu-item:hover{background:#f7f2ea}
+.tag-check{width:14px;font-weight:700;color:#2b2a26;flex-shrink:0}
+.tag-menu .back-link{margin-top:6px}
