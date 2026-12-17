@@ -116,3 +116,5 @@ button.agenda-date:hover .ad-day{text-decoration:underline;text-underline-offset
 .actions .tag-menu button.tag-menu-item:hover{background:#f7f2ea}
 .tag-check{width:14px;font-weight:700;color:#2b2a26;flex-shrink:0}
 .tag-menu .back-link{margin-top:6px}
+/* Compromissos do dia: fundo suave e faixa dourada à esquerda */
+.agenda-row.is-today{background:#fdf6e7;box-shadow:inset 3px 0 0 #d9a441;padding-left:10px;padding-right:8px;border-radius:6px}
