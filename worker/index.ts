@@ -10,6 +10,7 @@ import {visibleWorkspace,mergeCaseAccess} from '../src/caseAccess.ts';
 import {generateSecret,seal,unseal,validStep} from './totp.ts';
 import {restrictedWorkspace,mergeRestricted,financeOnlyCases} from '../src/permissions.ts';
 import {dashboard} from '../src/records.ts';
+import {parseDjenQuery,fetchDjen,DjenError} from './djen.ts';
 import {caseRows} from '../src/cases.ts';
 import {emptyWorkspace} from '../src/tenants.ts';
 import {validateWorkspace} from './workspace.ts';
@@ -399,6 +400,11 @@ export default {async fetch(req:Request,env:Env):Promise<Response>{
  if(path==='/api/cases/page'&&method==='GET'){
  const options=parseCasePage(url.searchParams);if(!options)return fail('Filtros ou paginação inválidos.',422);
  return response(await queryCasePage(env.DB,user,options.filters,options.page,options.size));
+ }
+ if(path==='/api/publications/djen'&&method==='GET'){
+ const q=parseDjenQuery(url.searchParams);if(!q)return fail('Informe OAB, UF e um período de até 31 dias.',422);
+ try{return response({source:'DJEN',query:q,...await fetchDjen(q)});}
+ catch(e){if(e instanceof DjenError)return fail(e.message,e.status);throw e;}
  }
  if(path==='/api/workspace'&&method==='GET'){
  const row=await readRecords(env.DB,user.office_id);
