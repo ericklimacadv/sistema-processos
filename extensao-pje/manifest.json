@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Capturador PJe - Sistema de Processos",
+  "version": "0.1.0",
+  "description": "Lê o processo aberto no PJe (TJPB, TJPE, TRT13) e envia para revisão no Sistema de Processos. Só leitura: não toma ciência nem peticiona.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://sistema.ericklima.adv.br/*",
+    "https://sistema-processos-homologacao.sistema-barone.workers.dev/*"
+  ],
+  "background": {"service_worker": "background.js"},
+  "options_page": "opcoes.html",
+  "action": {"default_title": "Capturador PJe", "default_popup": "opcoes.html"},
+  "icons": {"16": "icones/16.png", "48": "icones/48.png", "128": "icones/128.png"},
+  "content_scripts": [
+    {
+      "matches": [
+        "https://pje.tjpb.jus.br/*",
+        "https://pjesg.tjpb.jus.br/*",
+        "https://pje.cloud.tjpe.jus.br/*",
+        "https://pje.tjpe.jus.br/*",
+        "https://pje.trt13.jus.br/*"
+      ],
+      "js": ["leitor-pje.js", "pje.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://sistema.ericklima.adv.br/*",
+        "https://sistema-processos-homologacao.sistema-barone.workers.dev/*"
+      ],
+      "js": ["sistema.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
