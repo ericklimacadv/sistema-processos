@@ -20,3 +20,5 @@ recovery.sql
 dist-pilot/
 .homologar-temporario.jsonc
 .publicar-producao-temporario.jsonc
+
+tests/fixtures/.e2e-*.png

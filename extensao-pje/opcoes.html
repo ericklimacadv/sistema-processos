@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Capturador PJe</title>
+<style>
+ body{font:13px/1.5 system-ui,sans-serif;color:#292929;margin:0;padding:16px;min-width:300px;max-width:460px}
+ h1{font-size:16px;margin:0 0 4px}p{margin:4px 0 12px;color:#6b6256}
+ label{display:block;font-weight:600;margin:12px 0 4px}
+ select,textarea{width:100%;box-sizing:border-box;border:1px solid #ded8ce;border-radius:7px;padding:8px;font:inherit}
+ button{margin-top:12px;padding:9px 14px;border:0;border-radius:7px;background:#1f1a14;color:#f8e4bf;font-weight:600;cursor:pointer}
+ #status{margin-left:8px;color:#497a55}
+ .nota{font-size:12px;margin-top:14px}
+</style></head>
+<body>
+ <h1>Capturador PJe</h1>
+ <p>Abra os autos de um processo no PJe e use a aba "Capturar processo" na lateral direita.</p>
+ <label for="destino">Enviar para</label>
+ <select id="destino">
+  <option value="producao">Sistema (produção) · sistema.ericklima.adv.br</option>
+  <option value="homologacao">Homologação (dados fictícios)</option>
+ </select>
+ <label for="oabs">OABs do escritório (uma por linha)</label>
+ <textarea id="oabs" rows="3"></textarea>
+ <p>Servem para descobrir de que lado está o cliente.</p>
+ <button id="salvar">Salvar</button><span id="status"></span>
+ <p class="nota">Só leitura: a extensão não abre documentos, não toma ciência e não peticiona. A captura fica na memória do Chrome até ser gravada ou descartada no sistema.</p>
+ <script src="opcoes.js"></script>
+</body></html>
