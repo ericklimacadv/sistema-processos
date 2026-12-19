@@ -20,7 +20,7 @@ export async function fetchDjen(q:DjenQuery,fetcher:typeof fetch=fetch):Promise<
   for(const [k,v] of Object.entries({numeroOab:q.numero,ufOab:q.uf,dataDisponibilizacaoInicio:q.inicio,dataDisponibilizacaoFim:q.fim,pagina:String(page),itensPorPagina:String(PAGE_SIZE)}))u.searchParams.set(k,v);
   let res:Response;
   try{res=await fetcher(u.toString(),{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(20000)});}
-  catch{throw new DjenError('O DJEN não respondeu. Tente novamente em alguns minutos.',504);}
+  catch(e){const name=(e as Error)?.name||'';throw new DjenError(name==='TimeoutError'||name==='AbortError'?'O DJEN não respondeu em 20 segundos (tempo esgotado).':'Não foi possível conectar ao DJEN ('+(String((e as Error)?.message||name||'erro de rede').slice(0,120))+').',504);}
   if(res.status===403)throw new DjenError('O DJEN recusou a consulta feita pelo servidor do sistema (o CNJ bloqueia acessos de fora do Brasil).',502);
   if(res.status===429)throw new DjenError('O DJEN limitou as consultas. Tente novamente em alguns minutos.',503);
   if(!res.ok)throw new DjenError('O DJEN respondeu com erro ('+res.status+').',502);

@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {RefreshCw,Plus,X} from 'lucide-react';
 import {localDate,type Module,type RecordItem} from './records';
+import {fetchDjen} from '../worker/djen';
 import {OAB_PREFERENCE,UFS,oabsFromSettings,lastSyncFromSettings,withLastSync,syncRange,windows,mergePublications,parseOabs,type DjenItem,type CaseRef} from './djen';
 
 type Props={api:<T>(path:string)=>Promise<T>;demo:boolean;ready:boolean;settings:RecordItem[];cases:CaseRef[];onModules:(f:(prev:Record<string,Module>)=>Record<string,Module>)=>void};
@@ -15,18 +16,25 @@ export default function DjenPanel({api,demo,ready,settings,cases,onModules}:Prop
  async function sync(){
   if(busy||!oabs.length)return;
   setBusy(true);setError('');setStatus('Consultando o DJEN…');
-  const {inicio,fim}=syncRange(last,today);const found:DjenItem[]=[];let truncated=false;
+  const {inicio,fim}=syncRange(last,today);const found:DjenItem[]=[];let truncated=false,viaBrowser=false;
   try{
    for(const o of oabs)for(const w of windows(inicio,fim)){
     setStatus(`Consultando o DJEN: OAB/${o.uf} ${o.numero}, ${w.inicio.split('-').reverse().join('/')} a ${w.fim.split('-').reverse().join('/')}…`);
-    const r=await api<{items:DjenItem[];truncated:boolean}>(`djen?oab=${encodeURIComponent(o.numero)}&uf=${o.uf}&inicio=${w.inicio}&fim=${w.fim}`);
+    let r:{items:DjenItem[];truncated:boolean};
+    try{r=await api<{items:DjenItem[];truncated:boolean}>(`djen?oab=${encodeURIComponent(o.numero)}&uf=${o.uf}&inicio=${w.inicio}&fim=${w.fim}`);}
+    catch(serverError){
+     // O CNJ pode recusar o servidor (fora do Brasil). Tenta direto deste navegador, que está no escritório.
+     const st=(serverError as {status?:number}).status;if(st!==502&&st!==504)throw serverError;
+     try{r=await fetchDjen({numero:o.numero,uf:o.uf,inicio:w.inicio,fim:w.fim});viaBrowser=true;}
+     catch(browserError){throw new Error(`Servidor: ${(serverError as Error).message} Navegador: ${(browserError as Error).message==='Failed to fetch'||(browserError as Error).message?.includes('fetch')?'consulta direta bloqueada pelo navegador ou pelo DJEN.':(browserError as Error).message}`);}
+    }
     found.push(...r.items);truncated||=r.truncated;
    }
    let summary:{added:number;linked:number}|null=null;
    onModules(m=>{const r=mergePublications(m['Publicações'].rows,found,cases);summary={added:r.added,linked:r.linked};return setRows(setRows(m,'Publicações',r.rows),'Configurações',withLastSync(m['Configurações'].rows,today));});
    const done=summary as {added:number;linked:number}|null;
    if(!done)throw new Error('O sistema estava salvando outra alteração. Clique em “Buscar no DJEN” novamente.');
-   setStatus((done.added?`${done.added} publicação(ões) nova(s) do DJEN, ${done.linked} vinculada(s) a processos cadastrados.`:`Nenhuma publicação nova no DJEN (${inicio.split('-').reverse().join('/')} a ${fim.split('-').reverse().join('/')}).`)+(truncated?' Atenção: período com muitas publicações; algumas podem não ter vindo. Faça a busca novamente.':''));
+   setStatus((done.added?`${done.added} publicação(ões) nova(s) do DJEN, ${done.linked} vinculada(s) a processos cadastrados.`:`Nenhuma publicação nova no DJEN (${inicio.split('-').reverse().join('/')} a ${fim.split('-').reverse().join('/')}).`)+(viaBrowser?' (consulta feita direto do navegador)':'')+(truncated?' Atenção: período com muitas publicações; algumas podem não ter vindo. Faça a busca novamente.':''));
   }catch(e){setStatus('');setError((e as Error).message||'Falha ao consultar o DJEN.');}
   finally{setBusy(false);}
  }
