@@ -9,7 +9,8 @@ import {MAX_FILE,pdfValid,safeFilename,riskyPdf,scanPdf} from './documents.ts';
 import {visibleWorkspace,mergeCaseAccess} from '../src/caseAccess.ts';
 import {generateSecret,seal,unseal,validStep} from './totp.ts';
 import {restrictedWorkspace,mergeRestricted,financeOnlyCases} from '../src/permissions.ts';
-import {dashboard} from '../src/records.ts';
+import {dashboard,localDate} from '../src/records.ts';
+import {parseDjenQuery,fetchDjen,DjenError} from './djen.ts';
 import {caseRows} from '../src/cases.ts';
 import {emptyWorkspace} from '../src/tenants.ts';
 import {validateWorkspace} from './workspace.ts';
@@ -186,6 +187,11 @@ export default {async fetch(req:Request,env:Env):Promise<Response>{
  return fail('Rota não encontrada.',404);
  }
  if(path==='/api/me'&&method==='GET')return response({...user,mfa_required:!!user.must_change_password||(secure&&!user.mfa_enabled)});
+ if(path==='/api/djen'&&method==='GET'){
+ // Consulta pública do DJEN por OAB; a tela grava o resultado na aba Publicações do escritório atual.
+ try{const q=parseDjenQuery(url,localDate());return response(await fetchDjen(q));}
+ catch(e){if(e instanceof DjenError)return fail(e.message,e.status);throw e;}
+ }
  if(path==='/api/offices'&&method==='GET'){
  const memberships=await env.DB.prepare('SELECT m.office_id,o.name office_name,m.role FROM memberships m JOIN offices o ON o.id=m.office_id WHERE m.user_id=? ORDER BY o.name').bind(user.id).all();
  return response(memberships.results);
