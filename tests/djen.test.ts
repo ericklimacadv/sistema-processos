@@ -61,3 +61,19 @@ test('DJEN: paginação, duplicados e bloqueio de acesso',async()=>{
  const broken=(async()=>Response.json({nada:true})) as unknown as typeof fetch;
  await assert.rejects(fetchDjen({numero:'1',uf:'PB',inicio:'2026-12-01',fim:'2026-12-01'},broken),/formato inesperado/);
 });
+
+import {viewPublication,publishedOn,deadlineTitle,deadlineSchedule,suggestsDeadline,toRow} from '../src/djen.ts';
+test('DJEN: leitura da publicação para a tela de tratamento',()=>{
+ const item=normalizeItem(raw(700,{destinatarios:[{nome:'CONDOMINIO VILLA DA PRAIA',polo:'A'},{nome:'EDSON CIRNE',polo:'P'}]}))!;
+ const v=viewPublication(toRow(item,[]));
+ assert.equal(v.number,'0801830-07.2026.8.15.0731');assert.equal(v.tipo,'Intimação');assert.equal(v.tribunal,'TJPB');assert.equal(v.orgao,'5º Juizado Especial Cível da Capital');
+ assert.equal(v.label,'Não tratada');assert.equal(v.publicado,'2026-12-21');assert.equal(v.djen,true);
+ assert.deepEqual(v.destinatarios,[{nome:'CONDOMINIO VILLA DA PRAIA',polo:'polo ativo'},{nome:'EDSON CIRNE',polo:'polo passivo'}]);
+ assert.ok(!v.texto.includes('Publicação DJEN nº'));assert.equal(v.link,'https://pje.tjpb.jus.br/x');
+ const manual=viewPublication({id:'1',values:['Publicação fictícia 01','Diário de exemplo','Revisada','2026-12-19','']});
+ assert.equal(manual.label,'Tratada');assert.equal(manual.number,'');assert.equal(manual.orgao,'Diário de exemplo');
+ assert.equal(publishedOn('2026-12-17'),'2026-12-18');
+ assert.equal(deadlineTitle('Contrarrazões ao RI','2027-01-29'),'Contrarrazões ao RI - Final 29/01');
+ assert.equal(deadlineSchedule('2027-01-29','2026-12-19'),'2027-01-19');assert.equal(deadlineSchedule('2026-12-22','2026-12-19'),'2026-12-19');
+ assert.ok(suggestsDeadline('Intime-se a parte autora para, no prazo de 10 dias, apresentar contrarrazões.'));assert.ok(!suggestsDeadline('Juntada de petição.'));
+});

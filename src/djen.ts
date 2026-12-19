@@ -101,3 +101,29 @@ export function mergePublications(rows:RecordItem[],items:DjenItem[],cases:CaseR
  added.sort((a,b)=>b.values[3].localeCompare(a.values[3]));
  return {rows:[...added,...rows],added:added.length,linked:added.filter(r=>!r.values[0].endsWith('processo não cadastrado')).length};
 }
+
+// ---------- Tela de Publicações (tratamento) ----------
+// Situações gravadas (mantidas por compatibilidade) e rótulos exibidos.
+export const STATUS_LABEL:Record<string,string>={'A revisar':'Não tratada','Revisada':'Tratada','Arquivada':'Descartada'};
+export const STATUS_VALUE={pending:'A revisar',done:'Revisada',discarded:'Arquivada'} as const;
+const CNJ=/\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}/;
+// Publicação no DJEN: o 1º dia útil seguinte à disponibilização (sem feriados).
+export function publishedOn(d:string){if(!validIso(d))return '';let x=addDays(d,1);while([0,6].includes(new Date(x+'T12:00:00Z').getUTCDay()))x=addDays(x,1);return x}
+export const br=(d:string)=>validIso(d)?d.split('-').reverse().join('/'):d;
+export type PublicationView={id:string;number:string;tipo:string;tribunal:string;orgao:string;data:string;publicado:string;status:string;label:string;teor:string;texto:string;destinatarios:{nome:string;polo:string}[];djen:boolean;link:string};
+export function viewPublication(r:RecordItem):PublicationView{
+ const [ref='',origem='',status='',data='',teor='']=r.values;
+ const number=ref.match(CNJ)?.[0]||teor.match(CNJ)?.[0]||'';
+ const djen=r.id.startsWith('djen-')||origem.startsWith('DJEN');
+ const o=origem.split(' · ');const parts=ref.split(' · ');
+ const line=(label:string)=>teor.split('\n').find(l=>l.startsWith(label))?.slice(label.length).trim()||'';
+ const destinatarios=line('Destinatários:').split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)\s*\((polo ativo|polo passivo|[^)]*)\)$/);return m?{nome:m[1],polo:m[2]}:{nome:x,polo:''}});
+ const cut=teor.indexOf('\n\n— Publicação DJEN');
+ return {id:r.id,number,tipo:djen?parts[1]||'Comunicação':'',tribunal:djen?o[1]||'':'',orgao:djen?o.slice(2).join(' · '):origem,data,publicado:djen?publishedOn(data):'',status,label:STATUS_LABEL[status]||status,teor,texto:cut>=0?teor.slice(0,cut):teor,destinatarios,djen,link:line('Link:')};
+}
+// Indício simples de prazo no texto (sugestão, não substitui a leitura).
+export const suggestsDeadline=(t:string)=>/\bprazo\b|\bno prazo de\b|\bdias?\b.{0,40}\b(manifest|contrarraz|recurso|impugna|emenda|cumpr|pagamento|apresent)|intime-se.{0,80}para/i.test(t);
+// Título do prazo no padrão do escritório: "<o que fazer> - Final DD/MM".
+export const deadlineTitle=(what:string,final:string)=>`${what.trim()} - Final ${br(final).slice(0,5)}`;
+// Agenda o prazo 10 dias antes do final, sem ficar no passado.
+export function deadlineSchedule(final:string,today:string){const d=addDays(final,-10);return d<today?(final<today?final:today):d}

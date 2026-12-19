@@ -118,3 +118,43 @@ button.agenda-date:hover .ad-day{text-decoration:underline;text-underline-offset
 .tag-menu .back-link{margin-top:6px}
 /* Compromissos do dia: fundo suave e faixa dourada à esquerda */
 .agenda-row.is-today{background:#fdf6e7;box-shadow:inset 3px 0 0 #d9a441;padding-left:10px;padding-right:8px;border-radius:6px}
+/* Publicações (tratamento) */
+.pub-counters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pub-counters button{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e0e7e2;border-radius:12px;padding:14px 16px;text-align:left}
+.pub-counters button.active{border-color:#c9a86a}
+.pub-counters strong{font-size:26px;line-height:1}
+.pub-counters span{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6f746f}
+.pub-counters .pending{color:#c58a1c}.pub-counters .done{color:#3f7a4f}.pub-counters .discarded{color:#a33}
+.pub-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pub-filters .search{flex:1;min-width:240px}
+.pub-filters select{max-width:220px}
+.pub-list{display:flex;flex-direction:column;margin-top:6px}
+.pub-item{display:grid;grid-template-columns:130px minmax(0,1fr) 210px;gap:16px;padding:16px 4px;border-top:1px solid #ece5da}
+.pub-date{display:flex;flex-direction:column;gap:4px}
+.pub-date small,.pub-court{font-size:12px;color:#89948e}
+.pub-main{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pub-line{display:flex;align-items:center;gap:6px}
+.pub-preview{font-size:13px;color:#4c514d;margin:4px 0 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pub-unlinked{font-size:13px;color:#8a6a3a}
+.pub-inline{color:#705020;font-weight:650;text-decoration:underline}
+.pub-side-col{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pub-open{padding:9px 14px;font-size:13px}
+.pub-badge{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:6px}
+.pub-badge.pending{background:#f6d77a;color:#5b4310}.pub-badge.done{background:#dcebdd;color:#2f5f3b}.pub-badge.discarded{background:#f1dada;color:#8a2c2c}
+.pub-number{font-size:15px;font-weight:500;color:#6f746f;margin-left:8px}
+.pub-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pub-discard{color:#a33}
+.pub-detail{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.pub-side{display:flex;flex-direction:column;gap:16px}
+.pub-side-title{font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px}
+.pub-meta,.pub-case{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0 0 14px}
+.pub-case{grid-template-columns:1fr;margin-top:10px}
+.pub-meta dt,.pub-case dt{font-size:11px;text-transform:uppercase;color:#89948e}
+.pub-meta dd,.pub-case dd{margin:0;font-size:14px}
+.pub-teor{white-space:pre-wrap;font-size:14px;line-height:1.55;border-top:1px solid #ece5da;padding-top:14px;max-height:60vh;overflow:auto}
+.pub-link{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#705020;font-weight:600}
+.pub-hint{font-size:13px;background:#fbf5e9;border:1px solid #e8d6b5;color:#68502d;border-radius:8px;padding:8px 10px}
+.pub-treat-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pub-treat-form{display:flex;flex-direction:column;gap:10px;margin-top:12px;border-top:1px solid #ece5da;padding-top:12px}
+.pub-treat-form label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+@media (max-width:900px){.pub-counters{grid-template-columns:repeat(2,minmax(0,1fr))}.pub-item{grid-template-columns:1fr}.pub-side-col{align-items:flex-start}.pub-detail{grid-template-columns:1fr}}
